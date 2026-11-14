@@ -17,6 +17,11 @@ function addOrReplaceLangParam(window, url, lang) {
   let urlObj = new URL(url);
 
   const options = getGlobalseoOptions(window);
+  const langParam = options.langParam || 'lang';
+
+  // A page reached through a broken ?lang=null link would otherwise pass it on to every language
+  // link built from its URL, and each such URL gets rendered and cached as a separate page.
+  if (!isValidLang(urlObj.searchParams.get(langParam))) urlObj.searchParams.delete(langParam);
 
   if (options.translationMode == "subdomain") {
     let hostname = urlObj.hostname;
@@ -55,11 +60,16 @@ function addOrReplaceLangParam(window, url, lang) {
   }
 
   let params = new URLSearchParams(urlObj.search);
-  
-  params.set(options.langParam || 'lang', lang);
+
+  if (isValidLang(lang)) params.set(langParam, lang);
+  else params.delete(langParam);
   urlObj.search = params.toString();
 
   return urlObj.toString();
+}
+
+function isValidLang(lang) {
+  return !!lang && lang !== "null" && lang !== "undefined";
 }
 
 async function autoPosition(window, ul, globalseoSwitcher) {

@@ -103,7 +103,8 @@ function replaceLinks(window, {langParam, lang, translationMode, prefix, sourceO
       } catch (err) {
         // do nothing
       }
-    } else if (anchor.pathname != window.location.pathname) {
+    } else if (lang && anchor.pathname != window.location.pathname) {
+      // No lang means the original language: leave the link alone rather than write ?lang=null.
       // Check if the link is internal and does not contain a hash
 
       // Create a new URL object
