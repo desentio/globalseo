@@ -6,8 +6,11 @@ const API_URL = process.env.NO_CACHE ? "http://localhost:8081" : "https://api.gl
 // Public R2 bucket holding one gzipped translation map per page
 // (`<apiKey>-<pathname>-<lang>`). Read before /get-translations — see
 // getTranslationCacheFromR2.js. Replaces the old KV read on cdn.globalseo.ai, which was
-// dropped because a KV purge took minutes to propagate; deleting an R2 object is instant.
-const R2_URL = process.env.R2_URL || "https://translation.globalseo.ai";
+// dropped because a KV purge took minutes to propagate. Served from the DigitalOcean Spaces
+// CDN (was the R2 bucket at translation.globalseo.ai; the name stays R2_URL so existing env
+// keeps working). The CDN caches 60s, so a deleted map can linger that long; polls skip it
+// with ?t=.
+const R2_URL = process.env.R2_URL || "https://globalseo.fra1.cdn.digitaloceanspaces.com";
 // Public R2 bucket holding one object per over-quota project, named after its api key.
 // 200 = over quota, 404 = not — see getOverQuotaFromR2.js. Read in parallel with the page
 // map above so it costs no extra round trip.
