@@ -42,12 +42,22 @@ async function flushBatch(window, language, apiKey, callers) {
   // but window.location itself could have moved on by the time this flush runs (a SPA nav
   // during the debounce delay), and every caller in this batch queued against the page they
   // were actually scanning, not whatever page happens to be current now.
+  const rawKind =
+    (window.globalseoOptions && window.globalseoOptions.kind) ||
+    window.globalseoKind ||
+    (window.translationScriptTag &&
+      (window.translationScriptTag.getAttribute("data-kind") ||
+       window.translationScriptTag.getAttribute("kind"))) ||
+    "";
+  const kind = String(rawKind).trim().toLowerCase();
+
   const finalPayload = {
     strings: mergedStrings,
     language: language,
     url: callers[0].url,
     fullUrl: callers[0].fullUrl,
-    scriptPrevVersion: window.translationScriptPrevVersion
+    scriptPrevVersion: window.translationScriptPrevVersion,
+    ...(kind ? { kind } : {}),
   };
 
   const stringifiedPayload = JSON.stringify(finalPayload);
@@ -111,7 +121,10 @@ async function flushBatch(window, language, apiKey, callers) {
         window.addEventListener("pagehide", onUnload);
       }
 
-      window.fetch(API_URL + "/globalseo/get-translations", {
+      const translationsEndpoint = kind
+        ? API_URL + "/globalseo/get-translations?kind=" + encodeURIComponent(kind)
+        : API_URL + "/globalseo/get-translations";
+      window.fetch(translationsEndpoint, {
         method: "POST",
         headers: {
           'Content-Type': shouldCompressPayload ? 'application/octet-stream' : "application/json",

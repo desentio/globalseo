@@ -98,6 +98,7 @@ function extractOptionsFromScript(window, optsArgs = {
 
   const DATA_TRANSLATION_CACHE = "data-translation-cache";
   const DATA_SOURCE_ORIGIN = "data-source-origin";
+  const DATA_KIND = "data-kind";
 
   // WORKER ATTRIBUTES
   // const DATA_PREVENT_INIT_TRANSLATION = "data-prevent-init-translation" // default: false
@@ -552,6 +553,15 @@ function extractOptionsFromScript(window, optsArgs = {
 
   const sourceOrigin = window.translationScriptTag.getAttribute(DATA_SOURCE_ORIGIN);
 
+  const kindAttr =
+    window.translationScriptTag.getAttribute(DATA_KIND) ||
+    window.translationScriptTag.getAttribute("kind") ||
+    "";
+  const kind = String(kindAttr).trim().toLowerCase();
+  if (kind) {
+    window.globalseoKind = kind;
+  }
+
   return {
     useBrowserLanguage: !disableAutoTranslate && useBrowserLanguage,
     createSelector: createSelector,
@@ -581,6 +591,7 @@ function extractOptionsFromScript(window, optsArgs = {
     originalDomain,
     translatedDomains,
     langToDomainMap,
+    kind,
   }
 }
 
